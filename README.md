@@ -55,3 +55,27 @@ Clone or navigate to the project directory, then install dependencies:
 
 ```bash
 npm install
+```
+
+---
+
+## Running the Application
+
+### Development Mode
+Run the development server with hot-reloading:
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+### Production Mode
+For production deployment, first build the application and then start the server:
+
+```bash
+npm run build
+npm run start
+```
+
+The application will be available at [http://localhost:3000](http://localhost:3000).

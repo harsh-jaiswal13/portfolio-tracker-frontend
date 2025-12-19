@@ -48,7 +48,7 @@ interface ApiResponse {
 
 const STORAGE_KEY = 'portfolio_cache';
 const LAST_UPDATE_KEY = 'portfolio_last_update';
-const API_URL = 'http://localhost:8000/api/stocks/2';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/stocks/2';
 const FETCH_INTERVAL = 10000; // 10 seconds
 
 // Helper functions to safely access localStorage
