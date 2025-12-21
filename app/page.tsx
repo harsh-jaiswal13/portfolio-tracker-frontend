@@ -19,6 +19,9 @@ interface Stock {
   investment: number;
   presentValue: number;
   gainLoss: number;
+  dayHigh: number;
+  dayLow: number;
+  volume: number;
 }
 
 interface Summary {
@@ -97,6 +100,12 @@ export default function PortfolioDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMounted]);
 
+  const calculateDayChange = (cmp: number, dayHigh: number, dayLow: number) => {
+    if (!dayHigh || !dayLow || cmp === 0) return null;
+    // Calculate percentage change from day low to current price
+    const changePercent = ((cmp - dayLow) / dayLow) * 100;
+    return changePercent;
+  };
   const formatCurrency = (value: number, currency: string = 'INR') =>
     new Intl.NumberFormat('en-IN', {
       style: 'currency',
@@ -308,6 +317,8 @@ export default function PortfolioDashboard() {
                       <th className="px-6 py-3 text-left font-medium">Stock</th>
                       <th className="px-4 py-3 text-right font-medium">Qty</th>
                       <th className="px-4 py-3 text-right font-medium">Current Price</th>
+                      <th className="px-4 py-3 text-right font-medium">Day High</th>
+                      <th className="px-4 py-3 text-right font-medium">Day Low</th>
                       <th className="px-4 py-3 text-right font-medium">Day Change</th>
                       <th className="px-4 py-3 text-right font-medium">P/E</th>
                       <th className="px-4 py-3 text-right font-medium">EPS</th>
@@ -317,53 +328,66 @@ export default function PortfolioDashboard() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.stocks.map((stock) => (
-                      <tr key={stock.symbol} className="border-t border-slate-700/50 hover:bg-slate-700/30 transition-colors">
-                        <td className="px-6 py-4">
-                          <div>
-                            <p className="text-white font-medium">{stock.particulars}</p>
-                            <p className="text-slate-400 text-sm">{stock.symbol}</p>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 text-right text-white">{stock.quantity}</td>
-                        <td className="px-4 py-4 text-right">
-                          <p className="text-white font-medium">
-                            {stock.cmp ? formatCurrency(stock.cmp, stock.currency) : '-'}
-                          </p>
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          {stock.changePercent !== null && stock.changePercent !== undefined ? (
-                            <span className={`font-medium ${stock.changePercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                              {formatPercent(stock.changePercent)}
-                            </span>
-                          ) : (
-                            <span className="text-slate-500">-</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-4 text-right text-slate-300">
-                          {stock.peRatio ? stock.peRatio.toFixed(2) : '-'}
-                        </td>
-                        <td className="px-4 py-4 text-right text-slate-300">
-                          {stock.latestEarnings ? stock.latestEarnings.toFixed(2) : '-'}
-                        </td>
-                        <td className="px-4 py-4 text-right text-white">
-                          {formatCurrency(stock.investment, stock.currency)}
-                        </td>
-                        <td className="px-4 py-4 text-right text-white">
-                          {formatCurrency(stock.presentValue, stock.currency)}
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <div>
-                            <p className={`font-bold ${stock.gainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                              {formatCurrency(stock.gainLoss, stock.currency)}
+                    {data.stocks.map((stock) => {
+                      const dayChange = calculateDayChange(stock.cmp, stock.dayHigh, stock.dayLow);
+                      return (
+                        <tr key={stock.symbol} className="border-t border-slate-700/50 hover:bg-slate-700/30 transition-colors">
+                          <td className="px-6 py-4">
+                            <div>
+                              <p className="text-white font-medium">{stock.particulars}</p>
+                              <p className="text-slate-400 text-sm">{stock.symbol}</p>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 text-right text-white">{stock.quantity}</td>
+                          <td className="px-4 py-4 text-right">
+                            <p className="text-white font-medium">
+                              {stock.cmp ? formatCurrency(stock.cmp, stock.currency) : '-'}
                             </p>
-                            <p className={`text-sm ${stock.gainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                              {formatPercent((stock.gainLoss / stock.investment) * 100)}
-                            </p>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="px-4 py-4 text-right text-slate-300">
+                            {stock.dayHigh ? formatCurrency(stock.dayHigh, stock.currency) : '-'}
+                          </td>
+                          <td className="px-4 py-4 text-right text-slate-300">
+                            {stock.dayLow ? formatCurrency(stock.dayLow, stock.currency) : '-'}
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                            {stock.changePercent !== null && stock.changePercent !== undefined ? (
+                              <span className={`font-medium ${stock.changePercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                {formatPercent(stock.changePercent)}
+                              </span>
+                            ) : dayChange !== null ? (
+                              <span className={`font-medium ${dayChange >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                {formatPercent(dayChange)}
+                              </span>
+                            ) : (
+                              <span className="text-slate-500">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-right text-slate-300">
+                            {stock.peRatio ? stock.peRatio.toFixed(2) : '-'}
+                          </td>
+                          <td className="px-4 py-4 text-right text-slate-300">
+                            {stock.latestEarnings ? stock.latestEarnings.toFixed(2) : '-'}
+                          </td>
+                          <td className="px-4 py-4 text-right text-white">
+                            {formatCurrency(stock.investment, stock.currency)}
+                          </td>
+                          <td className="px-4 py-4 text-right text-white">
+                            {formatCurrency(stock.presentValue, stock.currency)}
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                            <div>
+                              <p className={`font-bold ${stock.gainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                {formatCurrency(stock.gainLoss, stock.currency)}
+                              </p>
+                              <p className={`text-sm ${stock.gainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                {formatPercent((stock.gainLoss / stock.investment) * 100)}
+                              </p>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
